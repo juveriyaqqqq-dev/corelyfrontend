@@ -275,7 +275,6 @@ export default function Create() {
           setIsCreateProductModalOpen(false);
           setSelectedProductType(null);
         }}
-        onCreateProduct={handleCreateProduct}
         productType={selectedProductType}
       />
     </MobileLayout>

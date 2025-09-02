@@ -1,43 +1,173 @@
-import { X, Camera, Upload } from "lucide-react";
+import { X, Camera, Upload, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { useState, useRef } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
 
 interface CreateProductModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateProduct: (productData: any) => void;
   productType: 'physical' | 'digital' | 'service' | null;
 }
 
 export default function CreateProductModal({
   isOpen,
   onClose,
-  onCreateProduct,
   productType
 }: CreateProductModalProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [productData, setProductData] = useState({
     name: '',
     price: '',
     category: '',
     description: '',
     stock: '',
-    deliveryZone: 'Local City'
+    deliveryZones: ['Local City']
   });
+  
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   if (!isOpen || !productType) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onCreateProduct({
-      ...productData,
-      type: productType,
-      price: parseFloat(productData.price),
-      stock: productType === 'physical' ? parseInt(productData.stock) : undefined
+  const uploadImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+      
+      return await response.json();
+    },
+  });
+
+  const createProductMutation = useMutation({
+    mutationFn: async (productData: any) => {
+      return await apiRequest('POST', '/api/products', productData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/products/creator', user?.id] });
+      toast({
+        title: "Success!",
+        description: `${productType} product created successfully`,
+      });
+      onClose();
+      resetForm();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create product. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetForm = () => {
+    setProductData({
+      name: '',
+      price: '',
+      category: '',
+      description: '',
+      stock: '',
+      deliveryZones: ['Local City']
     });
-    onClose();
+    setSelectedImages([]);
+    setImageUrls([]);
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (selectedImages.length + files.length > 5) {
+      toast({
+        title: "Too many images",
+        description: "You can upload maximum 5 images per product",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSelectedImages(prev => [...prev, ...files]);
+  };
+
+  const handleImageRemove = (index: number) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+    setImageUrls(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const uploadImages = async (): Promise<string[]> => {
+    if (selectedImages.length === 0) return [];
+    
+    setIsUploading(true);
+    try {
+      const uploadPromises = selectedImages.map(file => 
+        uploadImageMutation.mutateAsync(file)
+      );
+      
+      const results = await Promise.all(uploadPromises);
+      const urls = results.map((result: any) => result.url);
+      setImageUrls(urls);
+      return urls;
+    } catch (error) {
+      toast({
+        title: "Upload Error",
+        description: "Failed to upload images. Please try again.",
+        variant: "destructive",
+      });
+      return [];
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!user) return;
+    
+    if (!productData.name || !productData.price || !productData.category) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Upload images first
+    const uploadedImageUrls = await uploadImages();
+    
+    const product = {
+      creatorId: user.id,
+      name: productData.name,
+      description: productData.description || undefined,
+      price: parseFloat(productData.price),
+      category: productData.category,
+      type: productType,
+      stock: productType === 'physical' ? parseInt(productData.stock) || undefined : undefined,
+      deliveryZones: productData.deliveryZones,
+      images: uploadedImageUrls,
+    };
+    
+    createProductMutation.mutate(product);
   };
 
   return (
@@ -69,13 +199,55 @@ export default function CreateProductModal({
           {/* Product Images */}
           <div className="space-y-2">
             <label className="font-medium text-sm">Product Images</label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={handleImageSelect}
+              className="hidden"
+            />
             <div className="grid grid-cols-3 gap-2">
-              <div className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center cursor-pointer hover:bg-accent transition-colors">
-                <Camera size={24} className="text-muted-foreground" />
-              </div>
-              <div className="aspect-square bg-muted rounded-lg"></div>
-              <div className="aspect-square bg-muted rounded-lg"></div>
+              {selectedImages.map((file, index) => (
+                <div key={index} className="aspect-square relative rounded-lg overflow-hidden bg-muted">
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={`Product ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleImageRemove(index)}
+                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                  {isUploading && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                      <Loader2 size={16} className="animate-spin text-white" />
+                    </div>
+                  )}
+                </div>
+              ))}
+              {selectedImages.length < 5 && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center cursor-pointer hover:bg-accent transition-colors"
+                  data-testid="button-add-image"
+                >
+                  <div className="text-center">
+                    <Upload size={20} className="text-muted-foreground mx-auto mb-1" />
+                    <span className="text-xs text-muted-foreground">Add Image</span>
+                  </div>
+                </button>
+              )}
             </div>
+            {selectedImages.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {selectedImages.length}/5 images selected
+              </p>
+            )}
           </div>
 
           {/* Product Details */}
@@ -151,8 +323,8 @@ export default function CreateProductModal({
                 <div>
                   <label className="font-medium text-sm block mb-2">Delivery Zone</label>
                   <Select 
-                    value={productData.deliveryZone} 
-                    onValueChange={(value) => setProductData(prev => ({ ...prev, deliveryZone: value }))}
+                    value={productData.deliveryZones[0]} 
+                    onValueChange={(value) => setProductData(prev => ({ ...prev, deliveryZones: [value] }))}
                   >
                     <SelectTrigger data-testid="select-delivery-zone">
                       <SelectValue />
@@ -172,9 +344,22 @@ export default function CreateProductModal({
           <Button 
             type="submit" 
             className="w-full py-3 font-semibold"
+            disabled={createProductMutation.isPending || isUploading}
             data-testid="button-create-product"
           >
-            Create Product
+            {createProductMutation.isPending ? (
+              <>
+                <Loader2 size={16} className="animate-spin mr-2" />
+                Creating Product...
+              </>
+            ) : isUploading ? (
+              <>
+                <Loader2 size={16} className="animate-spin mr-2" />
+                Uploading Images...
+              </>
+            ) : (
+              'Create Product'
+            )}
           </Button>
         </form>
       </div>
