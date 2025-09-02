@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { UserRole } from "@/lib/types";
 
 export default function Stories() {
