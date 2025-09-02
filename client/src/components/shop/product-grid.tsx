@@ -8,12 +8,11 @@ interface ProductGridProps {
 }
 
 export default function ProductGrid({ onProductClick, selectedCategory = "All" }: ProductGridProps) {
-  const { data: products = [] } = useQuery({
+  const { data: apiProducts = [] } = useQuery({
     queryKey: ['/api/products'],
-    enabled: false, // We'll use mock data for now
   });
 
-  // Mock products data
+  // Mock products data for fallback
   const mockProducts: ProductType[] = [
     {
       id: '1',
@@ -67,9 +66,12 @@ export default function ProductGrid({ onProductClick, selectedCategory = "All" }
     },
   ];
 
+  // Use real API data if available, otherwise fallback to mock data
+  const products = apiProducts.length > 0 ? apiProducts : mockProducts;
+  
   const filteredProducts = selectedCategory === "All" 
-    ? mockProducts 
-    : mockProducts.filter(product => product.category === selectedCategory);
+    ? products 
+    : products.filter(product => product.category === selectedCategory);
 
   return (
     <div className="grid grid-cols-2 gap-1 p-1">
