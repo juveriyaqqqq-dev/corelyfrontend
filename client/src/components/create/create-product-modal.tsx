@@ -39,8 +39,6 @@ export default function CreateProductModal({
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  if (!isOpen || !productType) return null;
-
   const uploadImageMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
@@ -169,6 +167,8 @@ export default function CreateProductModal({
     
     createProductMutation.mutate(product);
   };
+
+  if (!isOpen || !productType) return null;
 
   return (
     <div 
