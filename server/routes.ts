@@ -6,6 +6,21 @@ import {
   insertPostSchema, insertOrderSchema, insertCartItemSchema 
 } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
+
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+// Configure multer for memory storage
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+});
 
 // Simple password hashing (in production, use bcrypt)
 function hashPassword(password: string): string {
@@ -17,6 +32,40 @@ function verifyPassword(password: string, hash: string): boolean {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Image upload endpoint
+  app.post("/api/upload", upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No image file provided" });
+      }
+
+      // Upload to Cloudinary
+      const result = await new Promise((resolve, reject) => {
+        cloudinary.uploader.upload_stream(
+          {
+            resource_type: "image",
+            folder: "corely", // Optional: organize uploads in folders
+            transformation: [
+              { width: 800, height: 800, crop: "limit", quality: "auto" }
+            ]
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        ).end(req.file.buffer);
+      });
+
+      res.json({ 
+        url: (result as any).secure_url,
+        public_id: (result as any).public_id 
+      });
+    } catch (error) {
+      console.error('Image upload error:', error);
+      res.status(500).json({ message: "Failed to upload image" });
+    }
+  });
   
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {

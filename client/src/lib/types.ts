@@ -1,6 +1,7 @@
 export interface UserRole {
   id: string;
   name: string;
+  username: string;
   role: 'user' | 'creator' | 'brand';
   email: string;
   phone?: string;
