@@ -161,7 +161,7 @@ export default function Profile() {
         gridItems.push(
           <div key={i} className="aspect-square bg-accent rounded-lg overflow-hidden cursor-pointer group relative">
             <img
-              src={`https://images.unsplash.com/photo-${1560472354-b33ff0c44a43 + i}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
+              src={`https://images.unsplash.com/photo-${1560472354 + i * 1000}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
               alt={`Product ${i + 1}`}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
@@ -174,7 +174,7 @@ export default function Profile() {
         gridItems.push(
           <div key={i} className="aspect-square bg-accent rounded-lg overflow-hidden cursor-pointer group relative">
             <img
-              src={`https://images.unsplash.com/photo-${1472099645785 + i * 1000}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
+              src={`https://images.unsplash.com/photo-${1472099645785 + i * 2000}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
               alt={`Post ${i + 1}`}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
@@ -187,7 +187,7 @@ export default function Profile() {
         gridItems.push(
           <div key={i} className="aspect-square bg-accent rounded-lg overflow-hidden cursor-pointer group relative">
             <img
-              src={`https://images.unsplash.com/photo-${1507003211169 + i * 2000}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
+              src={`https://images.unsplash.com/photo-${1507003211169 + i * 3000}?ixlib=rb-4.0.3&w=300&h=300&fit=crop`}
               alt={`Reel ${i + 1}`}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
@@ -234,7 +234,7 @@ export default function Profile() {
                 {[1, 2, 3].map((item) => (
                   <div key={item} className="flex items-center space-x-3">
                     <img
-                      src={`https://images.unsplash.com/photo-${1560472354 + item}?ixlib=rb-4.0.3&w=60&h=60&fit=crop`}
+                      src={`https://images.unsplash.com/photo-${1560472354 + item * 100}?ixlib=rb-4.0.3&w=60&h=60&fit=crop`}
                       alt={`Product ${item}`}
                       className="w-12 h-12 rounded-lg object-cover"
                     />
@@ -268,7 +268,7 @@ export default function Profile() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <img
-                        src={`https://images.unsplash.com/photo-${1560472354 + order * 100}?ixlib=rb-4.0.3&w=60&h=60&fit=crop`}
+                        src={`https://images.unsplash.com/photo-${1560472354 + order * 500}?ixlib=rb-4.0.3&w=60&h=60&fit=crop`}
                         alt={`Order ${order}`}
                         className="w-12 h-12 rounded-lg object-cover"
                       />

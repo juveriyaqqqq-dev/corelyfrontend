@@ -54,7 +54,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             if (error) reject(error);
             else resolve(result);
           }
-        ).end(req.file.buffer);
+        ).end(req.file!.buffer);
       });
 
       res.json({ 
