@@ -1,0 +1,150 @@
+ser Journey (Customer)
+1. Signup / Profile
+
+User signs up (email/phone + OTP).
+
+Profile requires:
+
+Name
+
+Default Address (can add/update more later)
+
+Payment method (optional, added at checkout).
+
+2. Browsing Products
+
+Users browse products (no location restriction).
+
+Availability check: when they open a product → system checks creator/brand delivery zones vs. user’s default address.
+
+If ✅ available → show “Buy Now / Add to Cart”.
+
+If ❌ not available → show “Not available in your area”.
+
+3. Checkout
+
+User selects product(s).
+
+Enters/updates address at checkout.
+
+System re-checks product availability.
+
+Payment: UPI / card.
+
+4. Order Status
+
+Physical Products:
+
+Order Placed → Packed → Shipped → Delivered.
+
+Digital Products:
+
+Instant delivery → Download link / Access code.
+
+5. Refunds / Cancellations
+
+Can request refund/cancellation before “Shipped” status.
+
+After delivery → complaint system (refund depends on brand/creator policy).
+
+🔹 Creator Journey (Creators selling their own products or recommending brand products)
+1. Signup / Profile
+
+Creator signs up → system verifies manually (trusted creators only at first).
+
+Profile includes:
+
+Storefront name
+
+Bank/UPI details
+
+Delivery zones (for physical products).
+
+2. Adding Products
+
+Creator chooses:
+
+Digital Product
+
+Physical Product
+
+Service (optional future).
+
+Upload product info: name, price, description, stock, delivery zone.
+
+3. Selling Process
+
+Creator links products to content (shoppable posts/links).
+
+Users click and buy directly.
+
+4. Order Management
+
+Dashboard shows:
+
+Orders pending → Accept/Reject (based on availability).
+
+For physical: pack & ship.
+
+For digital: upload/download link or auto-generate delivery.
+
+5. Payments
+
+Every 2 months → Corely bills brand for sales → creator gets share.
+
+For own products: Creator receives full amount (minus Corely commission).
+
+6. Refunds / Issues
+
+If user requests cancellation before shipping → auto-approve.
+
+If after shipping → creator can accept/reject refund request.
+
+🔹 Brand Journey (Brands listing products that creators promote)
+1. Signup / Approval
+
+Brand applies to join.
+
+Manually approved by Corely (only trusted brands in first 2 months).
+
+Profile includes:
+
+Company info
+
+Bank/UPI details
+
+Delivery zones for products.
+
+2. Adding Products
+
+Brand uploads physical/digital products.
+
+Assigns delivery zones.
+
+3. Creator Partnerships
+
+Creators pick brand products to link in their content.
+
+Brand dashboard shows which creators are promoting.
+
+4. Orders & Delivery
+
+When user buys:
+
+Brand gets notification.
+
+Brand processes and ships (physical) or provides digital access.
+
+5. Payments
+
+Corely manages billing → every 2 months Corely invoices brand.
+
+Brand pays Corely → Corely pays creators.
+
+6. Refunds / Cancellations
+
+If cancellation before shipping → brand auto-approves.
+
+If after delivery → case-by-case resolution.
+
+Refund amount deducted in next billing cycle.
