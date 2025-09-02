@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import MobileLayout from "@/components/layout/mobile-layout";
@@ -25,8 +25,13 @@ export default function Home() {
   const [cartItems, setCartItems] = useState<CartItemType[]>([]);
 
   // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!user) {
+      navigate('/auth');
+    }
+  }, [user, navigate]);
+
   if (!user) {
-    navigate('/auth');
     return null;
   }
 

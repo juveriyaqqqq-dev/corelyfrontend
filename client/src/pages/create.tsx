@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import MobileLayout from "@/components/layout/mobile-layout";
@@ -22,14 +22,15 @@ export default function Create() {
   const [postCaption, setPostCaption] = useState('');
 
   // Redirect to auth if not logged in
-  if (!user) {
-    navigate('/auth');
-    return null;
-  }
+  useEffect(() => {
+    if (!user) {
+      navigate('/auth');
+    } else if (user.role === 'user') {
+      navigate('/profile');
+    }
+  }, [user, navigate]);
 
-  // Redirect non-creators to profile to upgrade
-  if (user.role === 'user') {
-    navigate('/profile');
+  if (!user || user.role === 'user') {
     return null;
   }
 
