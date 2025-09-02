@@ -10,6 +10,33 @@ export interface UserRole {
   isVerified: boolean;
 }
 
+// Story types for social media functionality
+export interface StoryType {
+  id: string;
+  userId: string;
+  mediaUrl: string;
+  mediaType: 'image' | 'video';
+  duration: number;
+  createdAt: Date;
+  expiresAt: Date;
+  user?: UserRole;
+}
+
+// Reel types for short video content
+export interface ReelType {
+  id: string;
+  userId: string;
+  videoUrl: string;
+  thumbnailUrl: string;
+  caption?: string;
+  duration: number;
+  likes: number;
+  views: number;
+  productIds: string[];
+  createdAt: Date;
+  user?: UserRole;
+}
+
 export interface ProductType {
   id: string;
   name: string;
