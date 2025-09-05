@@ -3,27 +3,12 @@ import { Plus } from "lucide-react";
 import { UserRole } from "@/lib/types";
 
 export default function Stories() {
-  const { data: allUsers = [] } = useQuery({
+  const { data: creators } = useQuery({
     queryKey: ['/api/users'],
+    enabled: false, // We'll use mock data for now
   });
 
-  // Filter for creators and verified users, plus add "Your Story" at the beginning
-  const creators: UserRole[] = [
-    {
-      id: 'your-story',
-      name: 'Your Story',
-      username: 'you',
-      email: 'you@example.com',
-      role: 'user',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&w=64&h=64&fit=crop&crop=face',
-      isVerified: false,
-    },
-    ...allUsers.filter((user: UserRole) => 
-      user.role === 'creator' && user.isVerified
-    ).slice(0, 5) // Show up to 5 creators
-  ];
-
-  // Fallback to mock data if no creators available
+  // Mock creators data for stories
   const mockCreators: UserRole[] = [
     {
       id: '1',
@@ -66,7 +51,7 @@ export default function Stories() {
   return (
     <section className="px-4 py-3 border-b border-border">
       <div className="flex space-x-4 overflow-x-auto scrollbar-hide">
-        {(creators.length > 1 ? creators : mockCreators).map((creator, index) => (
+        {mockCreators.map((creator, index) => (
           <div
             key={creator.id}
             className="flex flex-col items-center space-y-1 min-w-0 cursor-pointer"

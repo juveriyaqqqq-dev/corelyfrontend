@@ -47,6 +47,7 @@ export default function Profile() {
 
   const { data: userOrders = [] } = useQuery({
     queryKey: ['/api/orders/user', user.id],
+    enabled: false, // We'll use mock data for now
   });
 
   const { data: userProducts = [] } = useQuery({

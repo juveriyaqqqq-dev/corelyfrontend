@@ -10,14 +10,11 @@ import CheckoutModal from "@/components/checkout/checkout-modal";
 import OrdersModal from "@/components/orders/orders-modal";
 import { PostType, ProductType, CartItemType } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 
 export default function Home() {
   const [location, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   
   const [currentView, setCurrentView] = useState('feed');
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
@@ -37,33 +34,6 @@ export default function Home() {
   if (!user) {
     return null;
   }
-
-  // Cart mutations
-  const updateCartMutation = useMutation({
-    mutationFn: async ({ itemId, quantity }: { itemId: string; quantity: number }) => {
-      return await apiRequest('PATCH', `/api/cart/${itemId}`, { quantity });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cart', user.id] });
-      toast({
-        title: "Cart Updated",
-        description: "Item quantity updated successfully",
-      });
-    },
-  });
-
-  const removeCartItemMutation = useMutation({
-    mutationFn: async (itemId: string) => {
-      return await apiRequest('DELETE', `/api/cart/${itemId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cart', user.id] });
-      toast({
-        title: "Item Removed",
-        description: "Item removed from cart successfully",
-      });
-    },
-  });
 
   // Mock posts data
   const mockPosts: PostType[] = [
@@ -177,8 +147,8 @@ export default function Home() {
         isOpen={isCartModalOpen}
         onClose={() => setIsCartModalOpen(false)}
         cartItems={cartItems}
-        onUpdateQuantity={(itemId, quantity) => updateCartMutation.mutate({ itemId, quantity })}
-        onRemoveItem={(itemId) => removeCartItemMutation.mutate(itemId)}
+        onUpdateQuantity={(itemId, quantity) => {}}
+        onRemoveItem={(itemId) => {}}
         onCheckout={() => {
           setIsCartModalOpen(false);
           setIsCheckoutModalOpen(true);
