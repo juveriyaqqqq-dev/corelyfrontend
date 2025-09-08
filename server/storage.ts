@@ -111,8 +111,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteAddress(id: string): Promise<boolean> {
-    const result = await db.delete(addresses).where(eq(addresses.id, id));
-    return result.rowCount! > 0;
+    try {
+      await db.delete(addresses).where(eq(addresses.id, id));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // Products
@@ -147,8 +151,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProduct(id: string): Promise<boolean> {
-    const result = await db.update(products).set({ isActive: false }).where(eq(products.id, id));
-    return result.rowCount! > 0;
+    const result = await db.update(products).set({ isActive: false }).where(eq(products.id, id)).returning();
+    return result.length > 0;
   }
 
   // Posts
@@ -243,13 +247,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async removeFromCart(id: string): Promise<boolean> {
-    const result = await db.delete(cartItems).where(eq(cartItems.id, id));
-    return result.rowCount! > 0;
+    try {
+      await db.delete(cartItems).where(eq(cartItems.id, id));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async clearCart(userId: string): Promise<boolean> {
-    const result = await db.delete(cartItems).where(eq(cartItems.userId, userId));
-    return result.rowCount! >= 0;
+    try {
+      await db.delete(cartItems).where(eq(cartItems.userId, userId));
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
