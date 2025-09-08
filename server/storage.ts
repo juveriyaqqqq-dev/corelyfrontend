@@ -4,9 +4,17 @@ import {
   type Product, type InsertProduct,
   type Post, type InsertPost,
   type Order, type InsertOrder,
-  type CartItem, type InsertCartItem
+  type CartItem, type InsertCartItem,
+  users, addresses, products, posts, orders, cartItems
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { eq } from "drizzle-orm";
+
+// Database connection
+const client = postgres(process.env.DATABASE_URL!);
+const db = drizzle(client);
 
 export interface IStorage {
   // Users
@@ -51,229 +59,198 @@ export interface IStorage {
   clearCart(userId: string): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User> = new Map();
-  private addresses: Map<string, Address> = new Map();
-  private products: Map<string, Product> = new Map();
-  private posts: Map<string, Post> = new Map();
-  private orders: Map<string, Order> = new Map();
-  private cartItems: Map<string, CartItem> = new Map();
+export class DatabaseStorage implements IStorage {
 
   // Users
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.email === email);
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
-      id,
-      createdAt: new Date(),
-      isVerified: false,
-      bankDetails: null,
-      deliveryZones: []
-    };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values({
+      ...insertUser,
+      role: insertUser.role || 'user',
+      deliveryZones: insertUser.deliveryZones || []
+    }).returning();
+    return result[0];
   }
 
   async updateUser(id: string, userUpdate: Partial<User>): Promise<User | undefined> {
-    const user = this.users.get(id);
-    if (!user) return undefined;
-    const updated = { ...user, ...userUpdate };
-    this.users.set(id, updated);
-    return updated;
+    const result = await db.update(users).set(userUpdate).where(eq(users.id, id)).returning();
+    return result[0];
   }
 
   // Addresses
   async getAddressesByUserId(userId: string): Promise<Address[]> {
-    return Array.from(this.addresses.values()).filter(addr => addr.userId === userId);
+    return await db.select().from(addresses).where(eq(addresses.userId, userId));
   }
 
   async createAddress(insertAddress: InsertAddress): Promise<Address> {
-    const id = randomUUID();
-    const address: Address = { ...insertAddress, id };
-    this.addresses.set(id, address);
-    return address;
+    const result = await db.insert(addresses).values({
+      ...insertAddress,
+      addressLine2: insertAddress.addressLine2 || null,
+      isDefault: insertAddress.isDefault || false
+    }).returning();
+    return result[0];
   }
 
   async updateAddress(id: string, addressUpdate: Partial<Address>): Promise<Address | undefined> {
-    const address = this.addresses.get(id);
-    if (!address) return undefined;
-    const updated = { ...address, ...addressUpdate };
-    this.addresses.set(id, updated);
-    return updated;
+    const result = await db.update(addresses).set(addressUpdate).where(eq(addresses.id, id)).returning();
+    return result[0];
   }
 
   async deleteAddress(id: string): Promise<boolean> {
-    return this.addresses.delete(id);
+    const result = await db.delete(addresses).where(eq(addresses.id, id));
+    return result.rowCount! > 0;
   }
 
   // Products
   async getProducts(): Promise<Product[]> {
-    return Array.from(this.products.values()).filter(product => product.isActive);
+    return await db.select().from(products).where(eq(products.isActive, true));
   }
 
   async getProductsByCreator(creatorId: string): Promise<Product[]> {
-    return Array.from(this.products.values()).filter(product => 
-      product.creatorId === creatorId && product.isActive
-    );
+    return await db.select().from(products)
+      .where(eq(products.creatorId, creatorId) && eq(products.isActive, true));
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
-    return this.products.get(id);
+    const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+    return result[0];
   }
 
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
-    const id = randomUUID();
-    const product: Product = { 
-      ...insertProduct, 
-      id,
-      createdAt: new Date(),
-      isActive: true
-    };
-    this.products.set(id, product);
-    return product;
+    const result = await db.insert(products).values({
+      ...insertProduct,
+      description: insertProduct.description || null,
+      stock: insertProduct.stock || null,
+      deliveryZones: insertProduct.deliveryZones || [],
+      images: insertProduct.images || []
+    }).returning();
+    return result[0];
   }
 
   async updateProduct(id: string, productUpdate: Partial<Product>): Promise<Product | undefined> {
-    const product = this.products.get(id);
-    if (!product) return undefined;
-    const updated = { ...product, ...productUpdate };
-    this.products.set(id, updated);
-    return updated;
+    const result = await db.update(products).set(productUpdate).where(eq(products.id, id)).returning();
+    return result[0];
   }
 
   async deleteProduct(id: string): Promise<boolean> {
-    const product = this.products.get(id);
-    if (!product) return false;
-    const updated = { ...product, isActive: false };
-    this.products.set(id, updated);
-    return true;
+    const result = await db.update(products).set({ isActive: false }).where(eq(products.id, id));
+    return result.rowCount! > 0;
   }
 
   // Posts
   async getPosts(): Promise<Post[]> {
-    return Array.from(this.posts.values()).sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return await db.select().from(posts).orderBy(posts.createdAt);
   }
 
   async getPostsByUser(userId: string): Promise<Post[]> {
-    return Array.from(this.posts.values())
-      .filter(post => post.userId === userId)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return await db.select().from(posts)
+      .where(eq(posts.userId, userId))
+      .orderBy(posts.createdAt);
   }
 
   async createPost(insertPost: InsertPost): Promise<Post> {
-    const id = randomUUID();
-    const post: Post = { 
-      ...insertPost, 
-      id,
-      createdAt: new Date(),
-      likes: 0
-    };
-    this.posts.set(id, post);
-    return post;
+    const result = await db.insert(posts).values({
+      ...insertPost,
+      caption: insertPost.caption || null,
+      images: insertPost.images || [],
+      productIds: insertPost.productIds || []
+    }).returning();
+    return result[0];
   }
 
   async updatePost(id: string, postUpdate: Partial<Post>): Promise<Post | undefined> {
-    const post = this.posts.get(id);
-    if (!post) return undefined;
-    const updated = { ...post, ...postUpdate };
-    this.posts.set(id, updated);
-    return updated;
+    const result = await db.update(posts).set(postUpdate).where(eq(posts.id, id)).returning();
+    return result[0];
   }
 
   // Orders
   async getOrdersByUser(userId: string): Promise<Order[]> {
-    return Array.from(this.orders.values())
-      .filter(order => order.userId === userId)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return await db.select().from(orders)
+      .where(eq(orders.userId, userId))
+      .orderBy(orders.createdAt);
   }
 
   async getOrdersByCreator(creatorId: string): Promise<Order[]> {
-    return Array.from(this.orders.values())
-      .filter(order => order.creatorId === creatorId)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return await db.select().from(orders)
+      .where(eq(orders.creatorId, creatorId))
+      .orderBy(orders.createdAt);
   }
 
   async getOrder(id: string): Promise<Order | undefined> {
-    return this.orders.get(id);
+    const result = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+    return result[0];
   }
 
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
-    const id = randomUUID();
-    const order: Order = { 
-      ...insertOrder, 
-      id,
-      createdAt: new Date()
-    };
-    this.orders.set(id, order);
-    return order;
+    const result = await db.insert(orders).values({
+      ...insertOrder,
+      status: insertOrder.status || 'pending',
+      quantity: insertOrder.quantity || 1,
+      paymentStatus: insertOrder.paymentStatus || 'pending'
+    }).returning();
+    return result[0];
   }
 
   async updateOrder(id: string, orderUpdate: Partial<Order>): Promise<Order | undefined> {
-    const order = this.orders.get(id);
-    if (!order) return undefined;
-    const updated = { ...order, ...orderUpdate };
-    this.orders.set(id, updated);
-    return updated;
+    const result = await db.update(orders).set(orderUpdate).where(eq(orders.id, id)).returning();
+    return result[0];
   }
 
   // Cart
   async getCartByUser(userId: string): Promise<CartItem[]> {
-    return Array.from(this.cartItems.values()).filter(item => item.userId === userId);
+    return await db.select().from(cartItems).where(eq(cartItems.userId, userId));
   }
 
   async addToCart(insertCartItem: InsertCartItem): Promise<CartItem> {
     // Check if item already exists in cart
-    const existingItem = Array.from(this.cartItems.values()).find(
-      item => item.userId === insertCartItem.userId && item.productId === insertCartItem.productId
-    );
+    const existingItem = await db.select().from(cartItems)
+      .where(eq(cartItems.userId, insertCartItem.userId) && eq(cartItems.productId, insertCartItem.productId))
+      .limit(1);
     
-    if (existingItem) {
-      const updated = { ...existingItem, quantity: existingItem.quantity + (insertCartItem.quantity || 1) };
-      this.cartItems.set(existingItem.id, updated);
-      return updated;
+    if (existingItem.length > 0) {
+      const item = existingItem[0];
+      const result = await db.update(cartItems)
+        .set({ quantity: (item.quantity || 0) + (insertCartItem.quantity || 1) })
+        .where(eq(cartItems.id, item.id))
+        .returning();
+      return result[0];
     }
 
-    const id = randomUUID();
-    const cartItem: CartItem = { 
-      ...insertCartItem, 
-      id,
-      createdAt: new Date()
-    };
-    this.cartItems.set(id, cartItem);
-    return cartItem;
+    const result = await db.insert(cartItems).values({
+      ...insertCartItem,
+      quantity: insertCartItem.quantity || 1
+    }).returning();
+    return result[0];
   }
 
   async updateCartItem(id: string, quantity: number): Promise<CartItem | undefined> {
-    const item = this.cartItems.get(id);
-    if (!item) return undefined;
-    const updated = { ...item, quantity };
-    this.cartItems.set(id, updated);
-    return updated;
+    const result = await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, id)).returning();
+    return result[0];
   }
 
   async removeFromCart(id: string): Promise<boolean> {
-    return this.cartItems.delete(id);
+    const result = await db.delete(cartItems).where(eq(cartItems.id, id));
+    return result.rowCount! > 0;
   }
 
   async clearCart(userId: string): Promise<boolean> {
-    const userItems = Array.from(this.cartItems.entries()).filter(([_, item]) => item.userId === userId);
-    userItems.forEach(([id]) => this.cartItems.delete(id));
-    return true;
+    const result = await db.delete(cartItems).where(eq(cartItems.userId, userId));
+    return result.rowCount! >= 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
