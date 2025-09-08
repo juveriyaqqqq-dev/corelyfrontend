@@ -21,6 +21,9 @@ export default function CreateProductModal({
   onClose,
   productType
 }: CreateProductModalProps) {
+  // Early return before any hooks are called to avoid hooks order issues
+  if (!isOpen || !productType) return null;
+
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -38,8 +41,6 @@ export default function CreateProductModal({
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-
-  if (!isOpen || !productType) return null;
 
   const uploadImageMutation = useMutation({
     mutationFn: async (file: File) => {
