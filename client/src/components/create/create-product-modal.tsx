@@ -47,9 +47,10 @@ export default function CreateProductModal({
       const formData = new FormData();
       formData.append('image', file);
       
-      const response = await fetch('/api/upload', {
+      const response = await fetch('https://4f08b322-ff3e-4c61-8851-93c3e395f85c-00-1bd239erw6w9y.worf.replit.dev/api/upload', {
         method: 'POST',
         body: formData,
+        mode: 'cors',
       });
       
       if (!response.ok) {
