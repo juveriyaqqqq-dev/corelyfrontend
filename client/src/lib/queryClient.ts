@@ -1,7 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-// External backend URL
-const BACKEND_URL = "https://4f08b322-ff3e-4c61-8851-93c3e395f85c-00-1bd239erw6w9y.worf.replit.dev";
+// Get backend URL from environment variable
+const BACKEND_URL = import.meta.env.VITE_API_BASE_URL || "https://4f08b322-ff3e-4c61-8851-93c3e395f85c-00-1bd239erw6w9y.worf.replit.dev";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
