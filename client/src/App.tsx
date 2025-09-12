@@ -8,7 +8,9 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Auth from "@/pages/auth";
 import Shop from "@/pages/shop";
+import Explore from "@/pages/explore";
 import Create from "@/pages/create";
+import Orders from "@/pages/orders";
 import Profile from "@/pages/profile";
 
 function Router() {
@@ -17,7 +19,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
       <Route path="/shop" component={Shop} />
+      <Route path="/explore" component={Explore} />
       <Route path="/create" component={Create} />
+      <Route path="/orders" component={Orders} />
       <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>

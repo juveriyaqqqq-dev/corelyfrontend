@@ -1,4 +1,4 @@
-import { Home, Search, Plus, Heart, User } from "lucide-react";
+import { Home, Search, Plus, ShoppingBag, User } from "lucide-react";
 
 interface BottomNavigationProps {
   currentView: string;
@@ -7,10 +7,10 @@ interface BottomNavigationProps {
 
 export default function BottomNavigation({ currentView, onViewChange }: BottomNavigationProps) {
   const navItems = [
-    { id: 'feed', icon: Home, label: 'Home' },
-    { id: 'shop', icon: Search, label: 'Shop' },
+    { id: 'home', icon: Home, label: 'Home' },
+    { id: 'explore', icon: Search, label: 'Explore' },
     { id: 'create', icon: Plus, label: 'Create' },
-    { id: 'activity', icon: Heart, label: 'Activity' },
+    { id: 'orders', icon: ShoppingBag, label: 'Orders' },
     { id: 'profile', icon: User, label: 'Profile' },
   ];
 

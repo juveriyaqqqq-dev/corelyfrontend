@@ -16,7 +16,7 @@ export default function Home() {
   const { user } = useAuth();
   const { toast } = useToast();
   
-  const [currentView, setCurrentView] = useState('feed');
+  const [currentView, setCurrentView] = useState('home');
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [isCartModalOpen, setIsCartModalOpen] = useState(false);
@@ -51,17 +51,23 @@ export default function Home() {
   const handleViewChange = (view: string) => {
     setCurrentView(view);
     switch (view) {
-      case 'shop':
-        navigate('/shop');
+      case 'home':
+        navigate('/');
+        break;
+      case 'explore':
+        navigate('/explore');
         break;
       case 'create':
         navigate('/create');
+        break;
+      case 'orders':
+        navigate('/orders');
         break;
       case 'profile':
         navigate('/profile');
         break;
       default:
-        setCurrentView('feed');
+        setCurrentView('home');
     }
   };
 
