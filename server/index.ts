@@ -1,25 +1,42 @@
-import { exec } from 'child_process';
+import { createServer } from 'vite';
+import path from 'path';
 
-// Since we're using an external backend, run Vite with disabled host checking
-const viteProcess = exec('npx vite --port 5000 --host 0.0.0.0', {
-  cwd: process.cwd(),
-  env: {
-    ...process.env,
-    VITE_HOST_CHECK: 'false'
+async function startServer() {
+  try {
+    // Create Vite server with custom configuration
+    const server = await createServer({
+      configFile: path.resolve(process.cwd(), 'vite.config.ts'),
+      server: {
+        host: '0.0.0.0',
+        port: 5000,
+        hmr: {
+          port: 5001
+        }
+      }
+    });
+
+    // Override the allowedHosts configuration
+    if (server.config.server) {
+      server.config.server.host = '0.0.0.0';
+      // Disable host checking entirely
+      (server.config.server as any).allowedHosts = 'all';
+    }
+
+    await server.listen();
+    server.printUrls();
+  } catch (error) {
+    console.error('Failed to start Vite server:', error);
+    process.exit(1);
   }
-});
+}
 
-viteProcess.stdout?.pipe(process.stdout);
-viteProcess.stderr?.pipe(process.stderr);
+startServer();
 
-viteProcess.on('exit', (code) => {
-  process.exit(code || 0);
-});
-
+// Graceful shutdown handlers
 process.on('SIGTERM', () => {
-  viteProcess.kill();
+  process.exit(0);
 });
 
 process.on('SIGINT', () => {
-  viteProcess.kill();
+  process.exit(0);
 });
