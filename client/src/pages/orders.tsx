@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import MobileLayout from "@/components/layout/mobile-layout";
 import { Button } from "@/components/ui/button";
@@ -8,12 +9,32 @@ import { Package, Truck, CheckCircle, XCircle, Clock, RotateCcw } from "lucide-r
 import { useToast } from "@/hooks/use-toast";
 
 export default function Orders() {
+  const [location, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const [currentView, setCurrentView] = useState('orders');
 
   const handleViewChange = (view: string) => {
     setCurrentView(view);
+    switch (view) {
+      case 'home':
+        navigate('/');
+        break;
+      case 'explore':
+        navigate('/explore');
+        break;
+      case 'create':
+        navigate('/create');
+        break;
+      case 'orders':
+        navigate('/orders');
+        break;
+      case 'profile':
+        navigate('/profile');
+        break;
+      default:
+        setCurrentView('orders');
+    }
   };
 
   const handleCancelOrder = (orderId: string) => {

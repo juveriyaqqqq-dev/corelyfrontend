@@ -35,7 +35,7 @@ export default function Home() {
     return null;
   }
 
-  // Mock posts data
+  // Mock posts data - Instagram-like feed
   const mockPosts: PostType[] = [
     {
       id: '1',
@@ -45,7 +45,34 @@ export default function Home() {
       productIds: ['1', '2'],
       likes: 1247,
       createdAt: new Date(),
-    }
+    },
+    {
+      id: '2',
+      userId: '3',
+      caption: 'Tech setup goals! ⚡ This wireless setup is game-changing for my work-from-home routine. Everything just flows better! #TechLife #WorkFromHome',
+      images: ['https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-4.0.3&w=400&h=400&fit=crop'],
+      productIds: ['3'],
+      likes: 892,
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+    },
+    {
+      id: '3',
+      userId: '4',
+      caption: 'Sunday vibes ☕ Nothing beats a perfect coffee moment. This ceramic set brings so much joy to my morning routine! #CoffeeLovers #SundayMood',
+      images: ['https://images.unsplash.com/photo-1514228742587-6b1558fcf33e?ixlib=rb-4.0.3&w=400&h=400&fit=crop'],
+      productIds: ['4'],
+      likes: 654,
+      createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
+    },
+    {
+      id: '4',
+      userId: '5',
+      caption: 'Fitness journey continues! 🧘‍♀️ This yoga mat has been my companion through every pose and stretch. Grateful for these peaceful moments. #YogaLife #Mindfulness',
+      images: ['https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?ixlib=rb-4.0.3&w=400&h=400&fit=crop'],
+      productIds: ['5'],
+      likes: 1023,
+      createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000),
+    },
   ];
 
   const handleViewChange = (view: string) => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import MobileLayout from "@/components/layout/mobile-layout";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import { Search, MapPin, TrendingUp, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Explore() {
+  const [location, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const [currentView, setCurrentView] = useState('explore');
@@ -14,6 +16,25 @@ export default function Explore() {
 
   const handleViewChange = (view: string) => {
     setCurrentView(view);
+    switch (view) {
+      case 'home':
+        navigate('/');
+        break;
+      case 'explore':
+        navigate('/explore');
+        break;
+      case 'create':
+        navigate('/create');
+        break;
+      case 'orders':
+        navigate('/orders');
+        break;
+      case 'profile':
+        navigate('/profile');
+        break;
+      default:
+        setCurrentView('explore');
+    }
   };
 
   const handleSearch = () => {
