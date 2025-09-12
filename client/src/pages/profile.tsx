@@ -4,19 +4,23 @@ import { useAuth } from "@/lib/auth";
 import MobileLayout from "@/components/layout/mobile-layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { 
   Settings, 
   Grid3x3, 
   Play, 
   Bookmark,
   MoreHorizontal,
-  UserPlus
+  UserPlus,
+  LogOut,
+  User,
+  Shield
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Profile() {
   const [location, navigate] = useLocation();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { toast } = useToast();
   const [currentView, setCurrentView] = useState('profile');
 
@@ -55,6 +59,15 @@ export default function Profile() {
       title: "Follow",
       description: "Following user...",
     });
+  };
+
+  const handleLogout = () => {
+    logout();
+    toast({
+      title: "Logged Out",
+      description: "You have been successfully logged out",
+    });
+    navigate('/auth', { replace: true });
   };
 
   // Mock user profile data
@@ -184,7 +197,45 @@ export default function Profile() {
                 </p>
               </div>
             </div>
-            <Settings size={24} className="text-muted-foreground cursor-pointer" data-testid="button-settings" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="text-muted-foreground hover:text-foreground" 
+                  data-testid="button-settings"
+                  aria-label="Open settings"
+                >
+                  <Settings size={24} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem 
+                  className="cursor-pointer"
+                  data-testid="menu-edit-profile"
+                  onClick={handleEditProfile}
+                >
+                  <User size={16} className="mr-2" />
+                  Edit Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="cursor-pointer"
+                  data-testid="menu-account-settings"
+                >
+                  <Shield size={16} className="mr-2" />
+                  Account Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem 
+                  className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
+                  data-testid="menu-logout"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} className="mr-2" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {/* Stats */}
