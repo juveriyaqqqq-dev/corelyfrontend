@@ -1,8 +1,12 @@
 import { exec } from 'child_process';
 
-// Since we're using an external backend, just run Vite for the frontend
+// Since we're using an external backend, run Vite with disabled host checking
 const viteProcess = exec('npx vite --port 5000 --host 0.0.0.0', {
-  cwd: process.cwd()
+  cwd: process.cwd(),
+  env: {
+    ...process.env,
+    VITE_HOST_CHECK: 'false'
+  }
 });
 
 viteProcess.stdout?.pipe(process.stdout);
