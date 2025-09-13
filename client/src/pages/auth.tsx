@@ -109,7 +109,7 @@ export default function Auth() {
             Corely
           </h1>
           <p className="text-muted-foreground">
-            Shoppable social platform for creators and brands
+            Shoppable social platform for entrepreneurs and brands
           </p>
         </div>
 
