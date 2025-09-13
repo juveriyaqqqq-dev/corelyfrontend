@@ -1,40 +1,45 @@
 import { createServer } from 'vite';
+import { createApp } from './app.js';
 import path from 'path';
+
+const isDevelopment = process.env.NODE_ENV !== 'production';
+const port = parseInt(process.env.PORT || '5000', 10);
 
 async function startServer() {
   try {
-    // Create Vite server with custom configuration
-    const server = await createServer({
-      configFile: path.resolve(process.cwd(), 'vite.config.ts'),
-      server: {
-        host: '0.0.0.0',
-        port: 5000,
-        hmr: {
-          port: 5001
-        }
+    if (isDevelopment) {
+      // Development mode: Use Vite dev server with API routes
+      const app = createApp();
+      
+      // Create Vite server with custom configuration
+      const vite = await createServer({
+        configFile: path.resolve(process.cwd(), 'vite.config.ts'),
+        server: { middlewareMode: true },
+        appType: 'custom'
+      });
+
+      // Use Vite's connect middleware
+      app.use(vite.middlewares);
+
+      // Override the allowedHosts configuration
+      if (vite.config.server) {
+        vite.config.server.host = '0.0.0.0';
+        (vite.config.server as any).allowedHosts = 'all';
       }
-    });
 
-    // Override the allowedHosts configuration to disable host checking entirely
-    if (server.config.server) {
-      server.config.server.host = '0.0.0.0';
-      // Force disable host checking completely
-      (server.config.server as any).allowedHosts = 'all';
-      (server.config.server as any).disableHostCheck = true;
+      app.listen(port, '0.0.0.0', () => {
+        console.log(`Development server running at http://0.0.0.0:${port}`);
+      });
+    } else {
+      // Production mode: Serve static files with API routes
+      const app = createApp();
+      
+      app.listen(port, '0.0.0.0', () => {
+        console.log(`Production server running at http://0.0.0.0:${port}`);
+      });
     }
-    
-    // Also override via middlewares if needed
-    server.middlewares.use((req, res, next) => {
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      next();
-    });
-
-    await server.listen();
-    server.printUrls();
   } catch (error) {
-    console.error('Failed to start Vite server:', error);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 }
