@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { UserRole } from "./types";
 
+// Get backend URL from environment variable
+const BACKEND_URL = import.meta.env.VITE_API_BASE_URL || "https://4f08b322-ff3e-4c61-8851-93c3e395f85c-00-1bd239erw6w9y.worf.replit.dev";
+
 interface AuthContext {
   user: UserRole | null;
   login: (email: string, password: string) => Promise<void>;
@@ -26,10 +29,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
+        mode: 'cors',
       });
 
       if (!response.ok) {
@@ -46,10 +50,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (userData: any) => {
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch(`${BACKEND_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData),
+        mode: 'cors',
       });
 
       if (!response.ok) {
