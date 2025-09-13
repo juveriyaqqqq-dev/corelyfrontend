@@ -30,13 +30,10 @@ export default defineConfig({
       deny: ["**/.*"],
     },
     allowedHosts: [
-      "localhost",
-      ".replit.dev",
-      ".janeway.replit.dev",
-      ".ngrok-free.app",
-      ".vercel.app",
-      ".netlify.app",
-      ".yourdomain.com", // replace with your prod domain later
+      "localhost",             // local dev
+      ".replit.dev",           // any Replit domain
+      ".janeway.replit.dev",   // your case (dynamic hosts)
     ],
   },
 });
+

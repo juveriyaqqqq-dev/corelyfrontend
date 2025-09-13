@@ -86,7 +86,7 @@ export default function Auth() {
       });
     } catch (error) {
       toast({
-        title: "Registration Failed",
+        title: "Signup Failed",
         description: "Please try again with different details",
         variant: "destructive",
       });
@@ -127,7 +127,7 @@ export default function Auth() {
               <Tabs defaultValue="login" className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>
-                  <TabsTrigger value="register" data-testid="tab-register">Register</TabsTrigger>
+                  <TabsTrigger value="register" data-testid="tab-register">Signup</TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="login">
