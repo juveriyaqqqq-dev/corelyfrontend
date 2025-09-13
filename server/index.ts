@@ -15,12 +15,21 @@ async function startServer() {
       }
     });
 
-    // Override the allowedHosts configuration
+    // Override the allowedHosts configuration to disable host checking entirely
     if (server.config.server) {
       server.config.server.host = '0.0.0.0';
-      // Disable host checking entirely
+      // Force disable host checking completely
       (server.config.server as any).allowedHosts = 'all';
+      (server.config.server as any).disableHostCheck = true;
     }
+    
+    // Also override via middlewares if needed
+    server.middlewares.use((req, res, next) => {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      next();
+    });
 
     await server.listen();
     server.printUrls();
