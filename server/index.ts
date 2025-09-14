@@ -11,26 +11,32 @@ async function startServer() {
       // Development mode: Use Vite dev server with API routes
       const app = createApp();
       
-      // Create Vite server with custom configuration
+      // Create Vite server with inline configuration to avoid config file conflicts
+      const { default: react } = await import('@vitejs/plugin-react');
       const vite = await createServer({
-        configFile: path.resolve(process.cwd(), 'vite.config.ts'),
+        configFile: false,
+        appType: 'custom',
+        root: path.resolve(process.cwd(), 'client'),
+        plugins: [react()],
+        resolve: {
+          alias: {
+            '@': path.resolve(process.cwd(), 'client', 'src'),
+            '@shared': path.resolve(process.cwd(), 'shared'),
+            '@assets': path.resolve(process.cwd(), 'attached_assets'),
+          },
+        },
         server: { 
           middlewareMode: true,
-          host: '0.0.0.0',
-          allowedHosts: true
+          host: true,
+          allowedHosts: true, // This is the key fix - allows all hosts
+          watch: {
+            usePolling: true,  // fixes hot reload in Replit
+          },
         },
-        appType: 'custom'
       });
 
       // Use Vite's connect middleware
       app.use(vite.middlewares);
-
-      // Force override the allowedHosts configuration for Replit
-      if (vite.config.server) {
-        vite.config.server.host = '0.0.0.0';
-        (vite.config.server as any).allowedHosts = 'all';
-        (vite.config.server as any).disableHostCheck = true;
-      }
 
       app.listen(port, '0.0.0.0', () => {
         console.log(`Development server running at http://0.0.0.0:${port}`);
