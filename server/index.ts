@@ -8,39 +8,29 @@ const port = parseInt(process.env.PORT || '5000', 10);
 async function startServer() {
   try {
     if (isDevelopment) {
-      // Development mode: Use Vite dev server with API routes
-      const app = createApp();
+      // Development mode: Use Vite dev server directly
+      const server = await createServer({
+        configFile: path.resolve(process.cwd(), 'vite.config.ts'),
+        server: {
+          host: '0.0.0.0',
+          port: port,
+          hmr: {
+            port: 5001
+          }
+        }
+      });
+
+      // Override the allowedHosts configuration to allow all hosts for Replit
+      if (server.config.server) {
+        server.config.server.allowedHosts = true;
+      }
       
-      // Create Vite server with inline configuration to avoid config file conflicts
-      const { default: react } = await import('@vitejs/plugin-react');
-      const vite = await createServer({
-        configFile: false,
-        appType: 'custom',
-        root: path.resolve(process.cwd(), 'client'),
-        plugins: [react()],
-        resolve: {
-          alias: {
-            '@': path.resolve(process.cwd(), 'client', 'src'),
-            '@shared': path.resolve(process.cwd(), 'shared'),
-            '@assets': path.resolve(process.cwd(), 'attached_assets'),
-          },
-        },
-        server: { 
-          middlewareMode: true,
-          host: true,
-          allowedHosts: true, // This is the key fix - allows all hosts
-          watch: {
-            usePolling: true,  // fixes hot reload in Replit
-          },
-        },
-      });
+      // Add API middleware
+      const app = createApp();
+      server.middlewares.use('/api', app);
 
-      // Use Vite's connect middleware
-      app.use(vite.middlewares);
-
-      app.listen(port, '0.0.0.0', () => {
-        console.log(`Development server running at http://0.0.0.0:${port}`);
-      });
+      await server.listen();
+      server.printUrls();
     } else {
       // Production mode: Serve static files with API routes
       const app = createApp();
