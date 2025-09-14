@@ -14,17 +14,22 @@ async function startServer() {
       // Create Vite server with custom configuration
       const vite = await createServer({
         configFile: path.resolve(process.cwd(), 'vite.config.ts'),
-        server: { middlewareMode: true },
+        server: { 
+          middlewareMode: true,
+          host: '0.0.0.0',
+          allowedHosts: true
+        },
         appType: 'custom'
       });
 
       // Use Vite's connect middleware
       app.use(vite.middlewares);
 
-      // Override the allowedHosts configuration
+      // Force override the allowedHosts configuration for Replit
       if (vite.config.server) {
         vite.config.server.host = '0.0.0.0';
         (vite.config.server as any).allowedHosts = 'all';
+        (vite.config.server as any).disableHostCheck = true;
       }
 
       app.listen(port, '0.0.0.0', () => {
